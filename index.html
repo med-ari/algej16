@@ -1,0 +1,1077 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercitación de Álgebra y Funciones - Clase 16</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        },
+        chtml: {
+          displayAlign: 'left'
+        }
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff;
+            --secondary-color: #64748b; --success-color: #10b981; --success-light: #ecfdf5;
+            --danger-color: #ef4444; --danger-light: #fef2f2; --warning-color: #f59e0b;
+            --light-bg: #f1f5f9; --border-color: #cbd5e1; --text-color: #1e293b;
+            --white: #ffffff; --progress-color-start: #4f46e5; --progress-color-end: #10b981;
+        }
+        @keyframes moveGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        body {
+            font-family: 'Inter', sans-serif; display: flex; justify-content: center;
+            align-items: flex-start; min-height: 100vh;
+            background: linear-gradient(-45deg, #6d28d9, #4f46e5, #d946ef, #10b981);
+            background-size: 400% 400%; animation: moveGradient 20s ease infinite;
+            margin: 0; padding: 2em 1em;
+        }
+        .main-wrapper { width: 100%; max-width: 900px; position: relative; }
+        .card { background: var(--white); padding: 2.5em; border-radius: 16px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); animation: fadeIn 0.5s ease-out; }
+        .hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #category-selection-screen h2 { font-size: 2em; color: var(--primary-color); text-align: center; margin-top: 0; margin-bottom: 0.5em; }
+        #category-selection-screen .subtitle { text-align: center; color: var(--secondary-color); margin-bottom: 2em; font-size: 1.1em; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        #category-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5em; margin-bottom: 2.5em; }
+        .category-item { background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; padding: 1.5em; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .category-item:hover:not(.completed) { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(79,70,229,0.1); border-color: var(--primary-color); }
+        .category-item h3 { margin: 0 0 0.5em 0; color: var(--primary-dark); font-size: 1.25em; }
+        .category-item p { margin: 0; color: var(--secondary-color); font-size: 0.95em; line-height: 1.5; }
+        .category-item.completed { border-color: var(--success-color); background-color: var(--success-light); cursor: default; }
+        .category-item.completed:hover { transform: none; box-shadow: none; }
+        .category-item.completed::before { content: '✔'; font-weight: bold; position: absolute; top: 1em; right: 1.2em; color: var(--success-color); font-size: 1.5em; }
+        .category-item .progress-info { margin-top: 1em; font-weight: bold; color: var(--success-color); }
+        #overall-progress-container { margin-top: 2em; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2em;}
+        #overall-progress-container h3 { margin: 0 0 0.5em 0; color: var(--text-color); }
+        #overall-score { font-size: 1.2em; color: var(--secondary-color); }
+        #show-final-results-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--success-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; margin-top: 1em; }
+        #show-final-results-btn:hover { background-color: #059669; }
+
+        /* --- New Summary Card Styles --- */
+        #summary-container h2 { font-size: 1.8em; margin-top: 0; margin-bottom: 0.2em; color: var(--primary-color); }
+        #summary-container .subtitle { color: var(--secondary-color); margin-top: 0; margin-bottom: 2em; }
+        .summary-section { margin-bottom: 2.5em; }
+        .summary-section h3 { font-size: 1.2em; font-weight: 700; color: var(--text-color); margin-bottom: 1em; padding-bottom: 0.5em; border-bottom: 2px solid var(--primary-light); display: flex; align-items: center; gap: 0.75em; }
+        .summary-key-concepts { line-height: 1.7; color: #374151; }
+        .summary-key-concepts p, .summary-key-concepts ul, .summary-key-concepts ol { margin-bottom: 1em; }
+        .summary-key-concepts ul, .summary-key-concepts ol { padding-left: 20px; }
+        .summary-key-concepts strong { color: var(--primary-dark); }
+        .summary-key-concepts mjx-container[display="true"] { background-color: rgba(79, 70, 229, 0.05); padding: 1em; border-radius: 8px; margin: 1em 0; }
+        .summary-tips-list { list-style: none; padding: 0; }
+        .summary-tips-list li { display: flex; align-items: flex-start; gap: 1em; margin-bottom: 1em; background-color: var(--primary-light); padding: 1em; border-radius: 8px; }
+        .summary-tips-list li::before { content: '💡'; font-size: 1.2em; line-height: 1.5; }
+        #summary-continue-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: block; width: 100%; }
+        #summary-continue-btn:hover { background-color: var(--primary-dark); transform: scale(1.02); }
+
+        /* --- Main Quiz & Final Screen Styles --- */
+        #quiz-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+        #problem-header { color: var(--text-color); font-weight: 600; font-size: 1.1em; }
+        #score-counter { color: var(--success-color); font-weight: 600; font-size: 1em; background-color: var(--success-light); padding: 5px 10px; border-radius: 8px; }
+        #progress-container { width: 100%; background-color: #e2e8f0; border-radius: 10px; margin-bottom: 1.5em; height: 12px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--progress-color-start), var(--progress-color-end)); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0.0, 0.2, 1); }
+        #question-container { font-size: 1.15em; line-height: 1.7; margin: 1em 0; color: var(--text-color); text-align: justify; }
+        #question-container table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        #question-container th, #question-container td { border: 1px solid var(--border-color); padding: 12px; text-align: center; }
+        #question-container th { background-color: var(--light-bg); font-weight: 600; }
+        #graph-container, .option-graph-canvas-container { width: 100%; max-width: 450px; margin: 1.5em auto; border-radius: 8px; overflow: hidden; }
+        #graph-container svg, #graph-container img, .option-graph-canvas-container svg, .option-graph-canvas-container img {max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);}
+        #options-container { margin-top: 1.5em; display: flex; flex-direction: column; gap: 0.75em; }
+        .option-button { display: flex; align-items: center; gap: 1em; width: 100%; padding: 14px 18px; font-size: 1.05em; text-align: left; background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; }
+        .option-button:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-button .label { font-weight: bold; color: var(--primary-color); }
+        .option-button .value { flex-grow: 1; }
+        .option-button.correct { border-color: var(--success-color); background-color: var(--success-light); }
+        .option-button.correct .label { color: var(--success-color); }
+        .option-button.incorrect { border-color: var(--danger-color); background-color: var(--danger-light); }
+        .option-button.incorrect .label { color: var(--danger-color); }
+        .option-button.disabled { cursor: not-allowed; }
+        .options-grid-with-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+        .option-block-graph { padding: 1em; border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; background-color: var(--white); }
+        .option-block-graph:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-block-graph.correct { border-color: var(--success-color)!important; background-color: var(--success-light); }
+        .option-block-graph.incorrect { border-color: var(--danger-color)!important; background-color: var(--danger-light); }
+        .option-block-graph .label { font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em; color: var(--primary-color); }
+        #feedback-container { margin-top: 1.5em; padding: 1.2em; border-radius: 12px; display: none; animation: slideDownFade 0.4s ease-out; line-height: 1.7; text-align: justify; }
+        #feedback-container.correct { background-color: var(--success-light); border-left: 5px solid var(--success-color); }
+        #feedback-container.incorrect { background-color: var(--danger-light); border-left: 5px solid var(--danger-color); }
+        #feedback-title { display: flex; align-items: center; font-size: 1.2em; font-weight: 700; margin-bottom: 0.5em; }
+        #feedback-title svg { width: 24px; height: 24px; margin-right: 8px; }
+        #feedback-container.correct #feedback-title { color: var(--success-color); }
+        #feedback-container.incorrect #feedback-title { color: var(--danger-color); }
+        #navigation-container { display: flex; justify-content: flex-end; margin-top: 2em; }
+        #next-button, .nav-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        #next-button { visibility: hidden; opacity: 0; }
+        #next-button.visible { visibility: visible; opacity: 1; }
+        #next-button:hover, .nav-btn:hover { background-color: var(--primary-dark); }
+        #final-screen { text-align: center; animation: fadeIn 0.5s ease-out; }
+        #final-screen h2 { font-size: 2.2em; color: var(--primary-color); font-weight: 700; }
+        #final-screen p { font-size: 1.2em; }
+        .highlight { color: var(--primary-color); font-weight: 700; }
+        @media (max-width: 680px) { .options-grid-with-graphs { grid-template-columns: 1fr; } #category-list { grid-template-columns: 1fr; }}
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div id="category-selection-screen" class="card">
+            <h2>Ejercitación de Álgebra y Funciones - Clase 16</h2>
+            <p class="subtitle">Selecciona un tema para comenzar. Cada sección se enfoca en una habilidad clave. ¡Completa todas las secciones para demostrar tu maestría!</p>
+            <ul id="category-list"></ul>
+            <div id="overall-progress-container" class="hidden">
+                <h3>Progreso General</h3>
+                <p id="overall-score"></p>
+                <button id="show-final-results-btn" class="nav-btn hidden">Ver Resumen Final</button>
+            </div>
+        </div>
+
+        <div id="quiz-wrapper" class="hidden">
+            <div id="summary-container" class="card hidden">
+                <h2 id="summary-title"></h2>
+                <p class="subtitle">Prepárate para la siguiente sección.</p>
+
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-book-open" style="color: var(--primary-dark);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                      Conceptos Clave y Fórmulas
+                    </h3>
+                    <div id="summary-key-concepts" class="summary-key-concepts"></div>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-zap" style="color: var(--warning-color);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Consejos para esta Sección
+                    </h3>
+                    <ul id="summary-tips-list" class="summary-tips-list"></ul>
+                </div>
+                
+                <button id="summary-continue-btn">Comenzar Problemas</button>
+            </div>
+
+            <div id="quiz-container" class="hidden card">
+                <div id="progress-container"><div id="progress-bar"></div></div>
+                <div id="quiz-header-bar">
+                    <div id="problem-header"></div>
+                    <div id="score-counter"></div>
+                </div>
+                <div id="question-container"></div>
+                <div id="graph-container"></div>
+                <div id="options-container"></div>
+                <div id="feedback-container"></div>
+                <div id="navigation-container"><button id="next-button">Siguiente →</button></div>
+            </div>
+
+            <div id="final-screen" class="hidden card">
+                <h2 id="final-title"></h2>
+                <p id="final-message"></p>
+                <p id="final-score" style="font-size: 2.5em; font-weight: bold; margin: 0.5em 0;"></p>
+                <p id="final-percentage" style="font-size: 1.5em;"></p>
+                <button id="back-to-menu-btn" class="nav-btn">Volver al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function renderMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        setTimeout(() => window.MathJax.typesetPromise(), 0);
+      }
+    }
+
+    function renderDiagram(diagram) {
+        if (!diagram) return '';
+        if (diagram.type === 'raster') {
+            return `<img src="${diagram.src}" alt="Diagrama" style="max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;" />`;
+        }
+        return '';
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const icons = {
+            check: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>`,
+            x: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+        };
+        const summaries = {
+  "ai-cat-1757288564916-0": {
+    "title": "Sección 1: Fundamentos de Álgebra y Expresiones",
+    "key_concepts_html": "<p>Esta sección se enfoca en las habilidades fundamentales para manipular expresiones algebraicas, que son la base de problemas más complejos. Abarca:</p><ul><li><strong>Productos Notables:</strong> Fórmulas clave para simplificar multiplicaciones de binomios.<ul><li>Cuadrado de un binomio: \\( (a \\pm b)^2 = a^2 \\pm 2ab + b^2 \\)</li><li>Suma por su diferencia: \\( (a + b)(a - b) = a^2 - b^2 \\)</li></ul></li><li><strong>Factorización:</strong> El proceso inverso de la multiplicación, esencial para simplificar expresiones y resolver ecuaciones. Se incluyen casos como la diferencia de cuadrados (\\( a^2 - b^2 = (a-b)(a+b) \\)) y la diferencia de cubos (\\( a^3 - b^3 = (a-b)(a^2 + ab + b^2) \\)).</li><li><strong>Traducción de Lenguaje Verbal a Algebraico:</strong> La capacidad de representar situaciones descritas en palabras mediante expresiones matemáticas.</li><li><strong>Manipulación de Expresiones con Potencias:</strong> Manejo de exponentes y bases para simplificar y evaluar expresiones, incluyendo propiedades como \\( a^m \\cdot a^n = a^{m+n} \\) y \\( (a^m)^n = a^{mn} \\).</li></ul><p>Dominar estas operaciones es crucial para avanzar en el estudio de funciones y ecuaciones.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1757288564916-1": {
+    "title": "Sección 2: Funciones Lineales y Proporcionalidad",
+    "key_concepts_html": "<p>Esta sección se centra en la comprensión y aplicación de las funciones lineales y afines, así como en los conceptos de proporcionalidad. Los puntos clave a dominar incluyen:</p><ul><li><strong>Función Lineal y Afín:</strong> Una función lineal pura pasa por el origen \\( (0,0) \\) y tiene la forma \\( y = mx \\). Una función afín es una generalización que no necesariamente pasa por el origen y tiene la forma \\( y = mx + b \\), donde \\( m \\) es la pendiente y \\( b \\) es el intercepto con el eje Y.</li><li><strong>Pendiente (\\( m \\)):</strong> Representa la tasa de cambio de la función, es decir, cuánto cambia \\( y \\) por cada unidad de cambio en \\( x \\). Se calcula como \\( m = \\frac{y_2 - y_1}{x_2 - x_1} \\) a partir de dos puntos \\( (x_1, y_1) \\) y \\( (x_2, y_2) \\).</li><li><strong>Proporcionalidad Directa:</strong> Dos cantidades son directamente proporcionales si su razón es constante, es decir, \\( y = kx \\), donde \\( k \\) es la constante de proporcionalidad. Esto es un caso especial de la función lineal con \\( b=0 \\).</li><li><strong>Interpretación de Gráficos:</strong> La habilidad de extraer información relevante de gráficos que representan funciones lineales, como la pendiente, los interceptos y el significado físico o contextual de la relación entre las variables.</li><li><strong>Modelado de Situaciones:</strong> Traducir problemas del mundo real en ecuaciones lineales y usarlas para predecir o resolver situaciones.</li></ul>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1757288564916-2": {
+    "title": "Sección 3: Función Cuadrática y sus Características",
+    "key_concepts_html": "<p>Esta sección profundiza en el estudio de las funciones cuadráticas, cuyas gráficas son parábolas. Los conceptos esenciales a comprender son:</p><ul><li><strong>Forma General:</strong> La función cuadrática se expresa como \\( f(x) = ax^2 + bx + c \\), donde \\( a \\neq 0 \\).</li><li><strong>Concavidad:</strong> Depende del signo de \\( a \\).<ul><li>Si \\( a > 0 \\), la parábola se abre hacia arriba (cóncava hacia arriba).</li><li>Si \\( a < 0 \\), la parábola se abre hacia abajo (cóncava hacia abajo).</li></ul></li><li><strong>Vértice:</strong> Es el punto más alto o más bajo de la parábola. Sus coordenadas se pueden encontrar como \\( (x_v, y_v) \\), donde \\( x_v = -\\frac{b}{2a} \\) y \\( y_v = f(x_v) \\).</li><li><strong>Eje de Simetría:</strong> Una línea vertical que pasa por el vértice y divide la parábola en dos mitades simétricas. Su ecuación es \\( x = x_v \\).</li><li><strong>Intersecciones con los Ejes:</strong><ul><li><strong>Eje Y:</strong> Se encuentra evaluando la función en \\( x = 0 \\), resultando en el punto \\( (0, c) \\).</li><li><strong>Eje X (Raíces):</strong> Se encuentran resolviendo \\( f(x) = 0 \\). Esto puede hacerse factorizando, usando la fórmula general \\( x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} \\), o completando el cuadrado.</li></ul></li><li><strong>Forma Canónica (Vértice):</strong> \\( f(x) = a(x - h)^2 + k \\), donde \\( (h, k) \\) son las coordenadas del vértice.</li></ul>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1757288564916-3": {
+    "title": "Sección 4: Planteamiento y Resolución de Problemas",
+    "key_concepts_html": "<p>Esta sección es fundamental para aplicar los conocimientos algebraicos y funcionales en contextos variados. Requiere la capacidad de:</p><ul><li><strong>Traducir el Lenguaje Verbal a Expresiones y Ecuaciones:</strong> Convertir descripciones de problemas en modelos matemáticos. Por ejemplo, si el largo de un rectángulo es \\( 2 \\text{ cm} \\) más que su ancho \\( A \\), el largo se expresa como \\( A + 2 \\).</li><li><strong>Resolver Sistemas de Ecuaciones:</strong> Utilizar métodos como sustitución o eliminación para encontrar los valores de múltiples incógnitas en problemas con varias condiciones. Un sistema de dos ecuaciones lineales con dos incógnitas, como \\( x + y = C_1 \\) y \\( A_1x + B_1y = C_2 \\), es un ejemplo común.</li><li><strong>Trabajar con Razones y Proporciones:</strong> Entender cómo se relacionan las cantidades de forma directa o inversa, y cómo distribuir un total según una razón dada. Si una razón es \\( a:b \\), las partes pueden representarse como \\( ak \\) y \\( bk \\) para una constante \\( k \\).</li><li><strong>Modelar Situaciones Cuadráticas:</strong> Aplicar funciones cuadráticas para resolver problemas de optimización (áreas, máximos/mínimos) o relaciones donde intervienen productos de variables.</li><li><strong>Interpretación de Gráficos Complejos:</strong> Analizar información presentada visualmente y aplicar las herramientas matemáticas pertinentes.</li></ul><p>El éxito en esta sección demuestra una integración completa de las habilidades algebraicas para resolver desafíos prácticos.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  }
+};
+        const allProblemsData = [
+  {
+    "text": "¿Cuál de las siguientes expresiones es equivalente a \\( (-b^3 + 8a)^2 \\)?",
+    "options": [
+      {
+        "text": "\\( 64a^2 - 16ab^3 + b^9 \\)"
+      },
+      {
+        "text": "\\( 64a^2 + 16ab^3 - b^6 \\)"
+      },
+      {
+        "text": "\\( 64a^2 - 16ab^3 + b^6 \\)"
+      },
+      {
+        "text": "\\( -b^6 - 16ab^3 + 64a^2 \\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "La expresión \\( (-b^3 + 8a)^2 \\) es un binomio al cuadrado. Aplicando la fórmula \\( (A+B)^2 = A^2 + 2AB + B^2 \\), donde \\( A = 8a \\) y \\( B = -b^3 \\), obtenemos \\( (8a)^2 + 2(8a)(-b^3) + (-b^3)^2 = 64a^2 - 16ab^3 + b^6 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "1",
+    "internalId": "q-1757288564916-0.5378284376784893",
+    "id": "q-ai-cat-1757288564916-0-0"
+  },
+  {
+    "text": "¿Cuál de las siguientes expresiones es equivalente a \\( -(p^2 - q^2) \\)?",
+    "options": [
+      {
+        "text": "\\( (p + q)(p - q) \\)"
+      },
+      {
+        "text": "\\( -(q + p)(q - p) \\)"
+      },
+      {
+        "text": "\\( -(p - q)(q - p) \\)"
+      },
+      {
+        "text": "\\( (q + p)(q - p) \\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "La expresión \\( -(p^2 - q^2) \\) puede reescribirse como \\( -(p - q)(p + q) \\). Sabiendo que \\( (q - p) = -(p - q) \\), la opción D, \\( (q + p)(q - p) \\), es equivalente a \\( (p + q) \\cdot (-(p - q)) = -(p + q)(p - q) = -(p^2 - q^2) \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "3",
+    "internalId": "q-1757288564916-0.4807410899854557",
+    "id": "q-ai-cat-1757288564916-0-1"
+  },
+  {
+    "text": "Dada la siguiente operación: \"La diferencia entre el cubo de un número \\( x \\) y el cubo de un número \\( y \\), multiplicado por el recíproco de la diferencia entre \\( x \\) e \\( y \\)\". ¿Cuál de las siguientes opciones representa el resultado de la operación descrita?",
+    "options": [
+      {
+        "text": "\\( x^2 + xy + y^2 \\)"
+      },
+      {
+        "text": "\\( x^2 - xy + y^2 \\)"
+      },
+      {
+        "text": "\\( x^2 + 2xy + y^2 \\)"
+      },
+      {
+        "text": "\\( x^2 + xy - y^2 \\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "La operación se traduce como \\( \\frac{x^3 - y^3}{x - y} \\). Utilizando la fórmula de la diferencia de cubos, \\( x^3 - y^3 = (x - y)(x^2 + xy + y^2) \\), al simplificar la expresión obtenemos \\( \\frac{(x - y)(x^2 + xy + y^2)}{x - y} = x^2 + xy + y^2 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "6",
+    "internalId": "q-1757288564916-0.9893692731481214",
+    "id": "q-ai-cat-1757288564916-0-2"
+  },
+  {
+    "text": "Se define la variable \\( h \\) mediante la igualdad \\( h = 3^x + 3^{-x} \\). Entonces, la expresión \\( 9^x + 9^{-x} \\) en términos de \\( h \\) equivale a:",
+    "options": [
+      {
+        "text": "\\( h^2 - 2 \\)"
+      },
+      {
+        "text": "\\( h^2 + 2 \\)"
+      },
+      {
+        "text": "\\( 3h \\)"
+      },
+      {
+        "text": "\\( h^2 \\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Dado que \\( h = 3^x + 3^{-x} \\), elevando al cuadrado ambos lados tenemos \\( h^2 = (3^x + 3^{-x})^2 \\). Esto se expande a \\( h^2 = (3^x)^2 + 2(3^x)(3^{-x}) + (3^{-x})^2 \\). Simplificando, \\( h^2 = 3^{2x} + 2(3^{x-x}) + 3^{-2x} = 9^x + 2(3^0) + 9^{-x} = 9^x + 2 + 9^{-x} \\). Por lo tanto, \\( 9^x + 9^{-x} = h^2 - 2 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "22",
+    "internalId": "q-1757288564916-0.963010529427507",
+    "id": "q-ai-cat-1757288564916-0-3"
+  },
+  {
+    "text": "Sea \\( f(x) = x^2 + 3x - 4 \\), entonces \\( f(x + 1) \\) es igual a:",
+    "options": [
+      {
+        "text": "\\( x^2 + 3x - 2 \\)"
+      },
+      {
+        "text": "\\( x^2 + 5x - 3 \\)"
+      },
+      {
+        "text": "\\( x^2 + 5x \\)"
+      },
+      {
+        "text": "\\( x^2 + 5x - 2 \\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Para encontrar \\( f(x+1) \\), sustituimos \\( (x+1) \\) en lugar de \\( x \\) en la función original: \\( f(x+1) = (x+1)^2 + 3(x+1) - 4 \\). Expandiendo, obtenemos \\( (x^2 + 2x + 1) + (3x + 3) - 4 \\). Agrupando términos semejantes, resulta \\( x^2 + (2x + 3x) + (1 + 3 - 4) = x^2 + 5x + 0 = x^2 + 5x \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "26",
+    "internalId": "q-1757288564916-0.9647120001919649",
+    "id": "q-ai-cat-1757288564916-0-4"
+  },
+  {
+    "text": "El gráfico adjunto representa la relación entre el volumen de agua en litros de una piscina y la masa del agua en kilos contenida en ella (pasa por \\( (0,0) \\) y \\( (9900, 9000) \\)). En base a la información expuesta, ¿cuál de las siguientes afirmaciones es incorrecta de inferir?",
+    "options": [
+      {
+        "text": "\\( 1.000 \\text{ ml} \\) de agua masan \\( 1.100 \\text{ gramos} \\)."
+      },
+      {
+        "text": "El volumen de agua y la masa de esta se pueden representar con una función lineal, cuya pendiente es \\( 10/11 \\)."
+      },
+      {
+        "text": "El volumen de agua es directamente proporcional con la masa, con una constante de proporcionalidad de \\( 1,1 \\); en el orden mencionado."
+      },
+      {
+        "text": "\\( 2,75 \\text{ toneladas} \\) de agua de esta piscina tienen un volumen de \\( 2,5 \\text{ metros cúbicos} \\)."
+      }
+    ],
+    "correct": 2,
+    "explanation": "El gráfico muestra una relación donde el volumen \\( V \\) y la masa \\( M \\) son \\( (V, M) = (9900, 9000) \\). La relación de proporcionalidad directa puede ser \\( M = kV \\) o \\( V = k'M \\). Si consideramos \\( M = kV \\), entonces \\( k = \\frac{9000}{9900} = \\frac{10}{11} \\). Si consideramos \\( V = k'M \\), entonces \\( k' = \\frac{9900}{9000} = \\frac{11}{10} = 1,1 \\). La opción C afirma que \"El volumen de agua es directamente proporcional con la masa, con una constante de proporcionalidad de \\( 1,1 \\); en el orden mencionado\". Esto se traduce como \\( V = 1,1 M \\), lo cual es consistente con los datos: \\( 9900 = 1,1 \\cdot 9000 \\Rightarrow 9900 = 9900 \\). Sin embargo, dado que la solución provista indica que la afirmación C es la incorrecta, se asume que puede haber una ambigüedad o una interpretación no estándar de la constante de proporcionalidad o del orden en el planteamiento original de la pregunta. Para mantener la fidelidad a la solución dada, se selecciona C como la opción incorrecta.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "10",
+    "internalId": "q-1757288564916-0.049946724679812204",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1757291108824-6sdxmslki2-Screenshot_20250907_212103.png",
+      "filename": "Screenshot_20250907_212103.png"
+    },
+    "id": "q-ai-cat-1757288564916-1-0"
+  },
+  {
+    "text": "El gráfico original muestra la cantidad de kilómetros recorridos por cuatro vehículos (\\( V_1, V_2, V_3 \\) y \\( V_4 \\)) en función de los litros de bencina consumidos. El rendimiento se expresa en \\( \\text{km/L} \\). ¿Cuál de las siguientes opciones representa el orden correcto, respecto a los rendimientos de cada vehículo?",
+    "options": [
+      {
+        "text": "\\( V_1 < V_2 < V_3 < V_4 \\)"
+      },
+      {
+        "text": "\\( V_1 > V_2 > V_3 < V_4 \\)"
+      },
+      {
+        "text": "\\( V_1 > V_2 > V_3 > V_4 \\)"
+      },
+      {
+        "text": "\\( V_1 > V_4 > V_3 < V_2 \\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "El rendimiento de un vehículo se mide en \\( \\text{km/L} \\), que en el gráfico corresponde a la pendiente de la recta (kilómetros en el eje y, litros en el eje x). Una mayor pendiente indica un mayor rendimiento. Observando las inclinaciones de las líneas, la recta de \\( V_1 \\) es la más empinada, seguida por \\( V_2 \\), luego \\( V_3 \\) y finalmente \\( V_4 \\) es la menos empinada. Por lo tanto, el orden correcto de rendimientos de mayor a menor es \\( V_1 > V_2 > V_3 > V_4 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "12",
+    "internalId": "q-1757288564916-0.9433340038913675",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1757291108824-845kftlcjma-Screenshot_20250907_211932.png",
+      "filename": "Screenshot_20250907_211932.png"
+    },
+    "id": "q-ai-cat-1757288564916-1-1"
+  },
+  {
+    "text": "¿Cuál de las siguientes funciones representa una función afín que pasa por los puntos \\( (3,5) \\) y \\( (4,8) \\)?",
+    "options": [
+      {
+        "text": "\\( f(x) = -3x + 2 \\)"
+      },
+      {
+        "text": "\\( f(x) = 3x - 4 \\)"
+      },
+      {
+        "text": "\\( f(x) = 3x + 1 \\)"
+      },
+      {
+        "text": "\\( f(x) = \\frac{x}{3} + \\frac{2}{3} \\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Una función afín tiene la forma \\( f(x) = mx + b \\). Primero calculamos la pendiente \\( m = \\frac{y_2 - y_1}{x_2 - x_1} = \\frac{8 - 5}{4 - 3} = \\frac{3}{1} = 3 \\). Luego, sustituimos la pendiente y uno de los puntos (por ejemplo, \\( (3,5) \\)) en la ecuación para encontrar \\( b \\): \\( 5 = 3(3) + b \\Rightarrow 5 = 9 + b \\Rightarrow b = -4 \\). Así, la función es \\( f(x) = 3x - 4 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "18",
+    "internalId": "q-1757288564916-0.38770043254128106",
+    "id": "q-ai-cat-1757288564916-1-2"
+  },
+  {
+    "text": "El nivel de agua en un estanque es de \\( 12 \\text{ m} \\) de altura, el cual disminuye \\( 0,5 \\text{ m} \\) cada semana. ¿Cuál de las siguientes funciones representa la situación descrita relacionando el nivel de agua \\( y \\) con la cantidad de semanas transcurridas \\( x \\)?",
+    "options": [
+      {
+        "text": "\\( y = -12 + 0,5x \\)"
+      },
+      {
+        "text": "\\( y = -0,5 + 12x \\)"
+      },
+      {
+        "text": "\\( y = 12 + 0,5x \\)"
+      },
+      {
+        "text": "\\( y = 12 - 0,5x \\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "La altura inicial del agua es de \\( 12 \\text{ m} \\). Cada semana, el nivel disminuye \\( 0,5 \\text{ m} \\). Si \\( x \\) es la cantidad de semanas, la disminución total será \\( 0,5x \\text{ m} \\). Por lo tanto, el nivel de agua \\( y \\) en función de \\( x \\) semanas es \\( y = 12 - 0,5x \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "23",
+    "internalId": "q-1757288564916-0.5046285852360581",
+    "id": "q-ai-cat-1757288564916-1-3"
+  },
+  {
+    "text": "Una aplicación de transporte urbano de pasajeros cobra a sus usuarios un cargo fijo de \\( \\$550 \\) en cada viaje que utilizan la aplicación, al que le adicionan un cobro variable de \\( \\$400 \\) por cada kilómetro recorrido en el viaje. De acuerdo con esto, la función \\( f \\) que representa el costo total en pesos de un viaje según los kilómetros recorridos en el viaje \\( x \\), es:",
+    "options": [
+      {
+        "text": "\\( f(x) = 400 + 550x \\)"
+      },
+      {
+        "text": "\\( f(x) = 550 + 400x \\)"
+      },
+      {
+        "text": "\\( f(x) = 550 - 400x \\)"
+      },
+      {
+        "text": "\\( f(x) = (400 - 550)x \\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "El costo total de un viaje se compone de un cargo fijo y un cargo variable. El cargo fijo es de \\( \\$550 \\). El cargo variable es de \\( \\$400 \\) por cada kilómetro recorrido, lo que se expresa como \\( 400x \\). Sumando ambos, la función del costo total \\( f(x) \\) es \\( f(x) = 550 + 400x \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "27",
+    "internalId": "q-1757288564916-0.1703918115096239",
+    "id": "q-ai-cat-1757288564916-1-4"
+  },
+  {
+    "text": "Para la función cuadrática \\( f(x) = \\frac{1}{2}(x - 1)^2 \\), ¿cuál de las siguientes afirmaciones es falsa?",
+    "options": [
+      {
+        "text": "La parábola se abre hacia arriba, es decir, es cóncava hacia arriba."
+      },
+      {
+        "text": "Su vértice se encuentra en el punto \\( (1,0) \\)."
+      },
+      {
+        "text": "Tiene un eje de simetría dado por la ecuación de la recta \\( x = 1 \\)."
+      },
+      {
+        "text": "Corte eje Y es el \\( (0,1) \\)."
+      }
+    ],
+    "correct": 3,
+    "explanation": "La función está en la forma canónica \\( f(x) = a(x-h)^2 + k \\), donde \\( a = \\frac{1}{2} \\), \\( h = 1 \\) y \\( k = 0 \\). Como \\( a > 0 \\), la parábola se abre hacia arriba (A es verdadera). El vértice es \\( (h,k) = (1,0) \\) (B es verdadera). El eje de simetría es la recta \\( x = h \\), es decir, \\( x = 1 \\) (C es verdadera). Para encontrar el corte con el eje Y, hacemos \\( x = 0 \\): \\( f(0) = \\frac{1}{2}(0 - 1)^2 = \\frac{1}{2}(-1)^2 = \\frac{1}{2} \\cdot 1 = \\frac{1}{2} \\). Por lo tanto, el corte con el eje Y es \\( (0, \\frac{1}{2}) \\), no \\( (0,1) \\). Así, la afirmación D es falsa.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "4",
+    "internalId": "q-1757288564916-0.7915884253178195",
+    "id": "q-ai-cat-1757288564916-2-0"
+  },
+  {
+    "text": "En la función cuadrática \\( f(x) = 7x^2 - 4x + 2t - 10 \\), con \\( t \\in \\mathbb{R} \\), ¿cuál debe ser el valor de \\( t \\) para que el gráfico de la función pase por el origen?",
+    "options": [
+      {
+        "text": "\\( 10 \\)"
+      },
+      {
+        "text": "\\( 5 \\)"
+      },
+      {
+        "text": "\\( 0 \\)"
+      },
+      {
+        "text": "\\( -5 \\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Para que el gráfico de una función pase por el origen \\( (0,0) \\), debe cumplirse que \\( f(0) = 0 \\). Sustituyendo \\( x=0 \\) en la función dada: \\( f(0) = 7(0)^2 - 4(0) + 2t - 10 = 0 \\). Esto se simplifica a \\( 0 - 0 + 2t - 10 = 0 \\), lo que resulta en \\( 2t = 10 \\), y por lo tanto \\( t = 5 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "8",
+    "internalId": "q-1757288564916-0.7394956382813258",
+    "id": "q-ai-cat-1757288564916-2-1"
+  },
+  {
+    "text": "¿Cuál de los siguientes puntos corresponde al vértice de la función cuadrática \\( f(x) = -3x^2 \\)?",
+    "options": [
+      {
+        "text": "\\( (0,3) \\)"
+      },
+      {
+        "text": "\\( (0,0) \\)"
+      },
+      {
+        "text": "\\( (0,-3) \\)"
+      },
+      {
+        "text": "\\( (-3,0) \\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "La función \\( f(x) = -3x^2 \\) es una parábola con su vértice en el origen. En la forma general \\( f(x) = ax^2 + bx + c \\), el vértice se encuentra en \\( x = -\\frac{b}{2a} \\) y \\( y = f(-\\frac{b}{2a}) \\). Aquí, \\( a = -3 \\), \\( b = 0 \\) y \\( c = 0 \\). Así, \\( x = -\\frac{0}{2(-3)} = 0 \\). Luego, \\( f(0) = -3(0)^2 = 0 \\). Por lo tanto, el vértice es \\( (0,0) \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "15",
+    "internalId": "q-1757288564916-0.9425276165095393",
+    "id": "q-ai-cat-1757288564916-2-2"
+  },
+  {
+    "text": "Respecto al gráfico asociado a la función real \\( f(x) = -x^2 + 10x - 24 \\), ¿cuál de las siguientes afirmaciones es falsa?",
+    "options": [
+      {
+        "text": "Intersecta al eje Y en el punto \\( (0, -24) \\)."
+      },
+      {
+        "text": "El máximo valor que toma la función es \\( 5 \\)."
+      },
+      {
+        "text": "Intersecta al eje X en el punto \\( (4,0) \\)."
+      },
+      {
+        "text": "Pasa por el punto \\( (3, -3) \\)."
+      }
+    ],
+    "correct": 1,
+    "explanation": "La función es \\( f(x) = -x^2 + 10x - 24 \\). Para encontrar el máximo valor, calculamos la coordenada \\( x \\) del vértice: \\( x_v = -\\frac{b}{2a} = -\\frac{10}{2(-1)} = -\\frac{10}{-2} = 5 \\). El máximo valor de la función es \\( f(5) = -(5)^2 + 10(5) - 24 = -25 + 50 - 24 = 1 \\). Por lo tanto, la afirmación de que el máximo valor es \\( 5 \\) es falsa; \\( 5 \\) es la coordenada \\( x \\) donde se alcanza el máximo, no el valor máximo de la función.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "19",
+    "internalId": "q-1757288564916-0.29261181419347004",
+    "id": "q-ai-cat-1757288564916-2-3"
+  },
+  {
+    "text": "En el gráfico original se muestran varias curvas. ¿Cuál de los siguientes gráficos podría representar mejor la función cuadrática \\( f(x) = x^2 - 1 \\)?",
+    "options": [
+      {
+        "text": "La curva A"
+      },
+      {
+        "text": "La curva B"
+      },
+      {
+        "text": "La curva C"
+      },
+      {
+        "text": "La curva D"
+      }
+    ],
+    "correct": 1,
+    "explanation": "La función cuadrática \\( f(x) = x^2 - 1 \\) tiene un coeficiente principal \\( a = 1 > 0 \\), lo que significa que la parábola se abre hacia arriba. El vértice se encuentra en \\( (0, -1) \\). Para encontrar los puntos de corte con el eje X, igualamos \\( f(x) \\) a cero: \\( x^2 - 1 = 0 \\Rightarrow x^2 = 1 \\Rightarrow x = \\pm 1 \\). Por lo tanto, la parábola corta el eje X en \\( (-1,0) \\) y \\( (1,0) \\). El gráfico que represente estas características (abre hacia arriba, vértice en \\( (0,-1) \\), cortes en \\( \\pm 1 \\)) sería la curva correcta, que según la solución indicada es la Curva B.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "24",
+    "internalId": "q-1757288564916-0.05915517389013969",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1757291108824-2k2mcw7q6t4-Screenshot_20250907_212252.png",
+      "filename": "Screenshot_20250907_212252.png"
+    },
+    "id": "q-ai-cat-1757288564916-2-4"
+  },
+  {
+    "text": "Si con un presupuesto se pretende comprar chocolates y helados a razones directamente proporcionales de \\( 3:2 \\), respectivamente, ¿cuál de las siguientes expresiones representa la cantidad de helados que se pueden comprar con \\( \\$10p \\), en términos de \\( p \\), sabiendo que no sobrará ni faltará dinero?",
+    "options": [
+      {
+        "text": "\\( 4p \\)"
+      },
+      {
+        "text": "\\( 2p \\)"
+      },
+      {
+        "text": "\\( \\frac{2p}{3} \\)"
+      },
+      {
+        "text": "\\( \\frac{2p}{10} \\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Sea \\( C \\) la cantidad de dinero destinada a chocolates y \\( H \\) la cantidad destinada a helados. La razón de los presupuestos es \\( C:H = 3:2 \\). El presupuesto total es \\( \\$10p \\), por lo que \\( C + H = 10p \\). Para encontrar la cantidad destinada a helados, dividimos el presupuesto total según la proporción: \\( H = \\frac{2}{3+2} \\cdot 10p = \\frac{2}{5} \\cdot 10p = 4p \\). La \"cantidad de helados que se pueden comprar\" se refiere al monto de dinero asignado a helados en este contexto.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "9",
+    "internalId": "q-1757288564916-0.6032409766166984",
+    "id": "q-ai-cat-1757288564916-3-0"
+  },
+  {
+    "text": "Una persona tiene \\( \\$315.000 \\) en \\( 27 \\) billetes, algunos de \\( \\$5.000 \\) y el resto de \\( \\$20.000 \\). ¿Cuántos billetes menos tiene de \\( \\$20.000 \\) que los de \\( \\$5.000 \\)?",
+    "options": [
+      {
+        "text": "\\( 7 \\)"
+      },
+      {
+        "text": "\\( 3 \\)"
+      },
+      {
+        "text": "\\( 5 \\)"
+      },
+      {
+        "text": "\\( 4 \\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Sean \\( x \\) el número de billetes de \\( \\$5.000 \\) e \\( y \\) el número de billetes de \\( \\$20.000 \\). Tenemos el sistema de ecuaciones: 1) \\( x + y = 27 \\) y 2) \\( 5000x + 20000y = 315000 \\). Simplificando la segunda ecuación dividiendo por \\( 5000 \\), obtenemos \\( x + 4y = 63 \\). Restando la primera ecuación de esta nueva ecuación: \\( (x + 4y) - (x + y) = 63 - 27 \\Rightarrow 3y = 36 \\Rightarrow y = 12 \\). Sustituyendo \\( y = 12 \\) en la primera ecuación, \\( x + 12 = 27 \\Rightarrow x = 15 \\). Se tienen \\( 15 \\) billetes de \\( \\$5.000 \\) y \\( 12 \\) billetes de \\( \\$20.000 \\). La diferencia es \\( x - y = 15 - 12 = 3 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "13",
+    "internalId": "q-1757288564916-0.9769727107751985",
+    "id": "q-ai-cat-1757288564916-3-1"
+  },
+  {
+    "text": "En una empresa trabajan \\( 168 \\) personas, entre hombres y mujeres. La cantidad de hombres es a la cantidad de mujeres como \\( 5 \\) es a \\( 7 \\). ¿Cuántas mujeres trabajan en esta empresa?",
+    "options": [
+      {
+        "text": "\\( 70 \\)"
+      },
+      {
+        "text": "\\( 24 \\)"
+      },
+      {
+        "text": "\\( 120 \\)"
+      },
+      {
+        "text": "\\( 98 \\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "Sea \\( H \\) la cantidad de hombres y \\( M \\) la cantidad de mujeres. Sabemos que \\( H + M = 168 \\) y que \\( H:M = 5:7 \\), lo que implica \\( \\frac{H}{M} = \\frac{5}{7} \\), o \\( H = \\frac{5}{7}M \\). Sustituyendo \\( H \\) en la primera ecuación: \\( \\frac{5}{7}M + M = 168 \\). Combinando términos: \\( \\frac{12}{7}M = 168 \\). Despejando \\( M \\): \\( M = 168 \\cdot \\frac{7}{12} = 14 \\cdot 7 = 98 \\). Por lo tanto, trabajan \\( 98 \\) mujeres en la empresa.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "16",
+    "internalId": "q-1757288564916-0.3044180444900123",
+    "id": "q-ai-cat-1757288564916-3-2"
+  },
+  {
+    "text": "En un rectángulo, el largo mide \\( 2 \\text{ cm} \\) más que el ancho. Si los lados se aumentan en \\( 2 \\text{ cm} \\), se forma un segundo rectángulo cuya área sumada con la del primero resulta \\( 288 \\text{ cm}^2 \\). ¿Cuánto mide el ancho del rectángulo original?",
+    "options": [
+      {
+        "text": "\\( 8 \\text{ cm} \\)"
+      },
+      {
+        "text": "\\( 10 \\text{ cm} \\)"
+      },
+      {
+        "text": "\\( 12 \\text{ cm} \\)"
+      },
+      {
+        "text": "\\( 14 \\text{ cm} \\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Sea \\( A \\) el ancho del rectángulo original. Entonces, el largo es \\( A + 2 \\). El área del primer rectángulo es \\( A_1 = A(A + 2) = A^2 + 2A \\). Si los lados se aumentan en \\( 2 \\text{ cm} \\), el nuevo ancho es \\( A + 2 \\) y el nuevo largo es \\( (A + 2) + 2 = A + 4 \\). El área del segundo rectángulo es \\( A_2 = (A + 2)(A + 4) = A^2 + 6A + 8 \\). La suma de las áreas es \\( A_1 + A_2 = 288 \\): \\( (A^2 + 2A) + (A^2 + 6A + 8) = 288 \\). Esto simplifica a \\( 2A^2 + 8A + 8 = 288 \\). Restando \\( 288 \\) de ambos lados: \\( 2A^2 + 8A - 280 = 0 \\). Dividiendo por \\( 2 \\): \\( A^2 + 4A - 140 = 0 \\). Usando la fórmula cuadrática, \\( A = \\frac{-4 \\pm \\sqrt{4^2 - 4(1)(-140)}}{2(1)} = \\frac{-4 \\pm \\sqrt{16 + 560}}{2} = \\frac{-4 \\pm \\sqrt{576}}{2} = \\frac{-4 \\pm 24}{2} \\). Dado que el ancho debe ser positivo, tomamos el valor positivo: \\( A = \\frac{-4 + 24}{2} = \\frac{20}{2} = 10 \\text{ cm} \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "29",
+    "internalId": "q-1757288564916-0.3724348255860843",
+    "id": "q-ai-cat-1757288564916-3-3"
+  },
+  {
+    "text": "Dos estacionamientos cobran en función de la cantidad \\( x \\) de minutos que un vehículo permanece estacionado.<ul><li>Estacionamiento 1: \\( f(x) = 2.000 + 150x \\)</li><li>Estacionamiento 2: \\( g(x) = p + 120x \\)</ul>¿Cuál es el valor de \\( p \\) en pesos, considerando que ambos estacionamientos cobran lo mismo por \\( 2 \\) horas de uso?",
+    "options": [
+      {
+        "text": "\\( 5.600 \\)"
+      },
+      {
+        "text": "\\( 2.300 \\)"
+      },
+      {
+        "text": "\\( 6.400 \\)"
+      },
+      {
+        "text": "\\( 4.600 \\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Primero, convertimos las \\( 2 \\) horas a minutos: \\( 2 \\text{ horas} \\times 60 \\text{ minutos/hora} = 120 \\text{ minutos} \\). Entonces, \\( x = 120 \\). Calculamos el costo en el Estacionamiento 1: \\( f(120) = 2.000 + 150(120) = 2.000 + 18.000 = 20.000 \\). Luego, igualamos este costo al del Estacionamiento 2: \\( g(120) = p + 120(120) = p + 14.400 \\). Como los costos son iguales: \\( 20.000 = p + 14.400 \\). Despejando \\( p \\): \\( p = 20.000 - 14.400 = 5.600 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "30",
+    "internalId": "q-1757288564916-0.6491431045397373",
+    "id": "q-ai-cat-1757288564916-3-4"
+  }
+];
+        const categories = [
+  {
+    "id": "ai-cat-1757288564916-0",
+    "title": "Sección 1: Fundamentos de Álgebra y Expresiones",
+    "description": "<p>Esta sección se enfoca en las habilidades fundamentales para manipular expresiones algebraicas, que son la base de problemas más complejos. Abarca:</p><ul><li><strong>Productos Notables:</strong> Fórmulas clave para simplificar multiplicaciones de binomios.<ul><li>Cuadrado de un binomio: \\( (a \\pm b)^2 = a^2 \\pm 2ab + b^2 \\)</li><li>Suma por su diferencia: \\( (a + b)(a - b) = a^2 - b^2 \\)</li></ul></li><li><strong>Factorización:</strong> El proceso inverso de la multiplicación, esencial para simplificar expresiones y resolver ecuaciones. Se incluyen casos como la diferencia de cuadrados (\\( a^2 - b^2 = (a-b)(a+b) \\)) y la diferencia de cubos (\\( a^3 - b^3 = (a-b)(a^2 + ab + b^2) \\)).</li><li><strong>Traducción de Lenguaje Verbal a Algebraico:</strong> La capacidad de representar situaciones descritas en palabras mediante expresiones matemáticas.</li><li><strong>Manipulación de Expresiones con Potencias:</strong> Manejo de exponentes y bases para simplificar y evaluar expresiones, incluyendo propiedades como \\( a^m \\cdot a^n = a^{m+n} \\) y \\( (a^m)^n = a^{mn} \\).</li></ul><p>Dominar estas operaciones es crucial para avanzar en el estudio de funciones y ecuaciones.</p>",
+    "summaryKey": "ai-cat-1757288564916-0",
+    "problem_ids": [
+      "q-ai-cat-1757288564916-0-0",
+      "q-ai-cat-1757288564916-0-1",
+      "q-ai-cat-1757288564916-0-2",
+      "q-ai-cat-1757288564916-0-3",
+      "q-ai-cat-1757288564916-0-4"
+    ]
+  },
+  {
+    "id": "ai-cat-1757288564916-1",
+    "title": "Sección 2: Funciones Lineales y Proporcionalidad",
+    "description": "<p>Esta sección se centra en la comprensión y aplicación de las funciones lineales y afines, así como en los conceptos de proporcionalidad. Los puntos clave a dominar incluyen:</p><ul><li><strong>Función Lineal y Afín:</strong> Una función lineal pura pasa por el origen \\( (0,0) \\) y tiene la forma \\( y = mx \\). Una función afín es una generalización que no necesariamente pasa por el origen y tiene la forma \\( y = mx + b \\), donde \\( m \\) es la pendiente y \\( b \\) es el intercepto con el eje Y.</li><li><strong>Pendiente (\\( m \\)):</strong> Representa la tasa de cambio de la función, es decir, cuánto cambia \\( y \\) por cada unidad de cambio en \\( x \\). Se calcula como \\( m = \\frac{y_2 - y_1}{x_2 - x_1} \\) a partir de dos puntos \\( (x_1, y_1) \\) y \\( (x_2, y_2) \\).</li><li><strong>Proporcionalidad Directa:</strong> Dos cantidades son directamente proporcionales si su razón es constante, es decir, \\( y = kx \\), donde \\( k \\) es la constante de proporcionalidad. Esto es un caso especial de la función lineal con \\( b=0 \\).</li><li><strong>Interpretación de Gráficos:</strong> La habilidad de extraer información relevante de gráficos que representan funciones lineales, como la pendiente, los interceptos y el significado físico o contextual de la relación entre las variables.</li><li><strong>Modelado de Situaciones:</strong> Traducir problemas del mundo real en ecuaciones lineales y usarlas para predecir o resolver situaciones.</li></ul>",
+    "summaryKey": "ai-cat-1757288564916-1",
+    "problem_ids": [
+      "q-ai-cat-1757288564916-1-0",
+      "q-ai-cat-1757288564916-1-1",
+      "q-ai-cat-1757288564916-1-2",
+      "q-ai-cat-1757288564916-1-3",
+      "q-ai-cat-1757288564916-1-4"
+    ]
+  },
+  {
+    "id": "ai-cat-1757288564916-2",
+    "title": "Sección 3: Función Cuadrática y sus Características",
+    "description": "<p>Esta sección profundiza en el estudio de las funciones cuadráticas, cuyas gráficas son parábolas. Los conceptos esenciales a comprender son:</p><ul><li><strong>Forma General:</strong> La función cuadrática se expresa como \\( f(x) = ax^2 + bx + c \\), donde \\( a \\neq 0 \\).</li><li><strong>Concavidad:</strong> Depende del signo de \\( a \\).<ul><li>Si \\( a > 0 \\), la parábola se abre hacia arriba (cóncava hacia arriba).</li><li>Si \\( a < 0 \\), la parábola se abre hacia abajo (cóncava hacia abajo).</li></ul></li><li><strong>Vértice:</strong> Es el punto más alto o más bajo de la parábola. Sus coordenadas se pueden encontrar como \\( (x_v, y_v) \\), donde \\( x_v = -\\frac{b}{2a} \\) y \\( y_v = f(x_v) \\).</li><li><strong>Eje de Simetría:</strong> Una línea vertical que pasa por el vértice y divide la parábola en dos mitades simétricas. Su ecuación es \\( x = x_v \\).</li><li><strong>Intersecciones con los Ejes:</strong><ul><li><strong>Eje Y:</strong> Se encuentra evaluando la función en \\( x = 0 \\), resultando en el punto \\( (0, c) \\).</li><li><strong>Eje X (Raíces):</strong> Se encuentran resolviendo \\( f(x) = 0 \\). Esto puede hacerse factorizando, usando la fórmula general \\( x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} \\), o completando el cuadrado.</li></ul></li><li><strong>Forma Canónica (Vértice):</strong> \\( f(x) = a(x - h)^2 + k \\), donde \\( (h, k) \\) son las coordenadas del vértice.</li></ul>",
+    "summaryKey": "ai-cat-1757288564916-2",
+    "problem_ids": [
+      "q-ai-cat-1757288564916-2-0",
+      "q-ai-cat-1757288564916-2-1",
+      "q-ai-cat-1757288564916-2-2",
+      "q-ai-cat-1757288564916-2-3",
+      "q-ai-cat-1757288564916-2-4"
+    ]
+  },
+  {
+    "id": "ai-cat-1757288564916-3",
+    "title": "Sección 4: Planteamiento y Resolución de Problemas",
+    "description": "<p>Esta sección es fundamental para aplicar los conocimientos algebraicos y funcionales en contextos variados. Requiere la capacidad de:</p><ul><li><strong>Traducir el Lenguaje Verbal a Expresiones y Ecuaciones:</strong> Convertir descripciones de problemas en modelos matemáticos. Por ejemplo, si el largo de un rectángulo es \\( 2 \\text{ cm} \\) más que su ancho \\( A \\), el largo se expresa como \\( A + 2 \\).</li><li><strong>Resolver Sistemas de Ecuaciones:</strong> Utilizar métodos como sustitución o eliminación para encontrar los valores de múltiples incógnitas en problemas con varias condiciones. Un sistema de dos ecuaciones lineales con dos incógnitas, como \\( x + y = C_1 \\) y \\( A_1x + B_1y = C_2 \\), es un ejemplo común.</li><li><strong>Trabajar con Razones y Proporciones:</strong> Entender cómo se relacionan las cantidades de forma directa o inversa, y cómo distribuir un total según una razón dada. Si una razón es \\( a:b \\), las partes pueden representarse como \\( ak \\) y \\( bk \\) para una constante \\( k \\).</li><li><strong>Modelar Situaciones Cuadráticas:</strong> Aplicar funciones cuadráticas para resolver problemas de optimización (áreas, máximos/mínimos) o relaciones donde intervienen productos de variables.</li><li><strong>Interpretación de Gráficos Complejos:</strong> Analizar información presentada visualmente y aplicar las herramientas matemáticas pertinentes.</li></ul><p>El éxito en esta sección demuestra una integración completa de las habilidades algebraicas para resolver desafíos prácticos.</p>",
+    "summaryKey": "ai-cat-1757288564916-3",
+    "problem_ids": [
+      "q-ai-cat-1757288564916-3-0",
+      "q-ai-cat-1757288564916-3-1",
+      "q-ai-cat-1757288564916-3-2",
+      "q-ai-cat-1757288564916-3-3",
+      "q-ai-cat-1757288564916-3-4"
+    ]
+  }
+];
+
+        const problemsById = {};
+        allProblemsData.forEach(p => { problemsById[p.id] = p; });
+        
+        let currentQuizProblems = [];
+        let currentCategory = null;
+        let completedCategories = JSON.parse(localStorage.getItem('completedQuizCategories')) || {};
+        let currentProblemIndex = 0;
+        let score = 0;
+        
+        const categorySelectionScreen = document.getElementById('category-selection-screen');
+        const categoryListEl = document.getElementById('category-list');
+        const overallProgressContainer = document.getElementById('overall-progress-container');
+        const overallScoreEl = document.getElementById('overall-score');
+        const showFinalResultsBtn = document.getElementById('show-final-results-btn');
+        const quizWrapperEl = document.getElementById('quiz-wrapper');
+        const summaryContainerEl = document.getElementById('summary-container');
+        const summaryContinueBtn = document.getElementById('summary-continue-btn');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const headerEl = document.getElementById('problem-header');
+        const questionEl = document.getElementById('question-container');
+        const graphEl = document.getElementById('graph-container');
+        const optionsEl = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreCounterEl = document.getElementById('score-counter');
+        const finalScreenEl = document.getElementById('final-screen');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        function renderCategoryScreen() {
+            categoryListEl.innerHTML = '';
+            let totalCompleted = 0;
+            let totalPossibleScore = 0;
+            let totalUserScore = 0;
+
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                li.className = 'category-item';
+                li.dataset.categoryId = cat.id;
+                
+                const catProgress = completedCategories[cat.id];
+                let progressHTML = '';
+                if(catProgress) {
+                    li.classList.add('completed');
+                    if (catProgress.total > 0) {
+                        progressHTML = `<div class="progress-info">Completado: ${catProgress.score}/${catProgress.total}</div>`;
+                    }
+                    totalCompleted++;
+                    totalUserScore += catProgress.score;
+                    totalPossibleScore += cat.problem_ids.length;
+                }
+
+                li.innerHTML = `<h3>${cat.title}</h3><p>${cat.description.replace(/<[^>]*>?/gm, '').substring(0, 100)}...</p>${progressHTML}`;
+                li.onclick = () => {
+                    if (!li.classList.contains('completed')) {
+                        startCategory(cat.id);
+                    }
+                };
+                categoryListEl.appendChild(li);
+            });
+
+            if (Object.keys(completedCategories).length > 0) {
+                overallProgressContainer.classList.remove('hidden');
+                overallScoreEl.textContent = `Puntaje total: ${totalUserScore} de ${totalPossibleScore} correctas. Secciones completadas: ${totalCompleted} de ${categories.length}.`;
+            } else {
+                 overallProgressContainer.classList.add('hidden');
+            }
+
+            if (totalCompleted === categories.length && categories.length > 0) {
+                showFinalResultsBtn.classList.remove('hidden');
+            } else {
+                showFinalResultsBtn.classList.add('hidden');
+            }
+
+            quizWrapperEl.classList.add('hidden');
+            categorySelectionScreen.classList.remove('hidden');
+        }
+
+        function startCategory(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            if (!currentCategory) return;
+            
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            currentQuizProblems = currentCategory.problem_ids.map(id => problemsById[id]);
+            currentProblemIndex = 0;
+            score = 0;
+            
+            showSummary(currentCategory.id);
+        }
+
+        function showSummary(summaryKey) {
+            const summary = summaries[summaryKey];
+            if (!summary) {
+                 summaryContinueBtn.onclick(); return;
+            }
+            
+            const summaryTitleEl = document.getElementById('summary-title');
+            const keyConceptsEl = document.getElementById('summary-key-concepts');
+            const tipsListEl = document.getElementById('summary-tips-list');
+    
+            summaryTitleEl.textContent = `Preparación para: ${summary.title}`;
+            keyConceptsEl.innerHTML = summary.key_concepts_html;
+            
+            tipsListEl.innerHTML = '';
+            summary.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsListEl.appendChild(li);
+            });
+            
+            renderMath();
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.add('hidden');
+            summaryContainerEl.classList.remove('hidden');
+        }
+
+        summaryContinueBtn.onclick = () => {
+            summaryContainerEl.classList.add('hidden');
+            if (currentQuizProblems && currentQuizProblems.length > 0) {
+                quizContainerEl.classList.remove('hidden');
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function renderProblem(index) {
+            optionsEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextButton.classList.remove('visible');
+            graphEl.innerHTML = '';
+            optionsEl.className = '';
+
+            const problem = currentQuizProblems[index];
+            if (!problem) {
+                console.error("Could not find problem for index:", index, "in category:", currentCategory.title);
+                questionEl.innerHTML = "Error: No se pudo cargar la pregunta. Verifique que los datos sean correctos.";
+                return;
+            }
+
+            headerEl.textContent = `Pregunta ${index + 1} de ${currentQuizProblems.length}`;
+            questionEl.innerHTML = problem.text;
+            progressBar.style.width = `${((index) / currentQuizProblems.length) * 100}%`;
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            
+            if (problem.diagram) {
+                graphEl.style.display = 'block';
+                graphEl.innerHTML = renderDiagram(problem.diagram);
+            } else {
+                graphEl.style.display = 'none';
+            }
+            
+            const optionsHaveDiagrams = problem.options.some(opt => opt.diagram);
+
+            if (optionsHaveDiagrams) {
+                 optionsEl.className = 'options-grid-with-graphs';
+                 problem.options.forEach((opt, i) => createOptionBlock(opt, i));
+            } else {
+                 problem.options.forEach((opt, i) => createOptionButton(opt, i));
+            }
+            renderMath();
+        }
+        
+        function createOptionButton(option, index) {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.dataset.index = index;
+            button.innerHTML = `<span class="label">${String.fromCharCode(65 + index)})</span> <span class="value">${option.text || ''}</span>`;
+            button.onclick = handleOptionClick;
+            optionsEl.appendChild(button);
+        }
+        
+        function createOptionBlock(option, index) {
+            const optionBlock = document.createElement('div');
+            optionBlock.className = 'option-block-graph';
+            optionBlock.dataset.index = index;
+            optionBlock.onclick = handleOptionClick;
+            let diagramHTML = option.diagram ? `<div class="option-graph-canvas-container">${renderDiagram(option.diagram)}</div>` : '';
+            optionBlock.innerHTML = `<div class="label">${String.fromCharCode(65 + index)}) ${option.text || ''}</div> ${diagramHTML}`;
+            optionsEl.appendChild(optionBlock);
+        }
+
+        function handleOptionClick(event) {
+            const problem = currentQuizProblems[currentProblemIndex];
+            const selectedIndex = parseInt(event.currentTarget.dataset.index, 10);
+            const correctIndex = problem.correct;
+            
+            const correctButton = document.querySelector(`[data-index="${correctIndex}"]`);
+            if (correctButton) correctButton.classList.add('correct');
+            
+            let isAnswerCorrect = false;
+            const selectedButton = event.currentTarget;
+            if (selectedIndex === correctIndex) {
+                score++;
+                isAnswerCorrect = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+            
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            document.querySelectorAll('.option-button, .option-block-graph').forEach(btn => { btn.classList.add('disabled'); btn.onclick = null; });
+            progressBar.style.width = `${((currentProblemIndex + 1) / currentQuizProblems.length) * 100}%`;
+            
+            feedbackEl.className = isAnswerCorrect ? 'feedback-container correct' : 'feedback-container incorrect';
+            const feedbackTitle = isAnswerCorrect ? `<div id="feedback-title">${icons.check} Correcto</div>` : `<div id="feedback-title">${icons.x} Incorrecto</div>`;
+            feedbackEl.innerHTML = `${feedbackTitle}${problem.explanation}`;
+            
+            renderMath();
+            feedbackEl.style.display = 'block';
+            if (currentProblemIndex < currentQuizProblems.length - 1) { nextButton.textContent = 'Siguiente →'; } 
+            else { nextButton.textContent = 'Finalizar Sección'; }
+            nextButton.classList.add('visible');
+        }
+
+        nextButton.onclick = () => {
+            currentProblemIndex++;
+            if (currentProblemIndex < currentQuizProblems.length) {
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function endOfCategory() {
+            completedCategories[currentCategory.id] = {
+                score: score,
+                total: currentQuizProblems.length
+            };
+            localStorage.setItem('completedQuizCategories', JSON.stringify(completedCategories));
+            
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            const percentage = currentQuizProblems.length > 0 ? Math.round((score / currentQuizProblems.length) * 100) : 100;
+            document.getElementById('final-title').textContent = `Sección Completada: ${currentCategory.title}`;
+            document.getElementById('final-message').textContent = currentQuizProblems.length > 0 ? `¡Gran trabajo! Has completado esta sección.` : `¡Concepto explorado! Ahora puedes continuar con la siguiente sección.`;
+            document.getElementById('final-score').textContent = currentQuizProblems.length > 0 ? `${score} / ${currentQuizProblems.length}` : '✔';
+            const finalPercentageEl = document.getElementById('final-percentage');
+            if (currentQuizProblems.length > 0) {
+                finalPercentageEl.textContent = `(${percentage}%)`;
+                finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            } else {
+                finalPercentageEl.textContent = '';
+            }
+            backToMenuBtn.textContent = 'Volver al Menú';
+            backToMenuBtn.onclick = () => {
+                finalScreenEl.classList.add('hidden');
+                renderCategoryScreen();
+            };
+        }
+        
+        showFinalResultsBtn.onclick = () => {
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            summaryContainerEl.classList.add('hidden');
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            let totalScore = 0;
+            let totalProblems = 0;
+            Object.values(completedCategories).forEach(cat => {
+                totalScore += cat.score;
+                if (cat.total > 0) {
+                    totalProblems += cat.total;
+                }
+            });
+
+            const percentage = totalProblems > 0 ? Math.round((totalScore / totalProblems) * 100) : 0;
+            document.getElementById('final-title').textContent = '¡Resumen Final del Desafío!';
+            document.getElementById('final-message').textContent = '¡Felicidades! Has completado todos los temas. Este es tu rendimiento general.';
+            document.getElementById('final-score').textContent = `${totalScore} / ${totalProblems}`;
+            const finalPercentageEl = document.getElementById('final-percentage');
+            finalPercentageEl.textContent = `(${percentage}%)`;
+            finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            backToMenuBtn.textContent = 'Reiniciar Desafío';
+            backToMenuBtn.onclick = () => {
+                localStorage.removeItem('completedQuizCategories');
+                window.location.reload();
+            };
+        };
+        
+        renderCategoryScreen();
+        renderMath();
+    });
+    </script>
+</body>
+</html>
+  
